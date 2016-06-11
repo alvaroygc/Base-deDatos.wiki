@@ -1,0 +1,707 @@
+Querys
+ 
+1. --SOLICITUDES POR AGENTE
+
+SELECT Identidad.IDIdentitad,
+  Identidad.PrimerNombre,
+  Identidad.PrimerApellido,
+  Agente.IDAgente,
+  COUNT(Solicitud.IDSolicitud)
+FROM Agente
+INNER JOIN Solicitud
+ON Agente.IDAgente = Solicitud.Agente_IDAgente
+INNER JOIN Identidad
+ON Identidad.IDIdentitad = Agente.Identidad_IDIdentitad
+GROUP BY Identidad.IDIdentitad,
+  Identidad.PrimerNombre,
+  Identidad.PrimerApellido,
+  Agente.IDAgente
+  
+2.  --SOLICITUDES POR ESTADO
+
+SELECT Solicitud.Estado,
+  COUNT(Solicitud.IDSolicitud)
+FROM Solicitud
+GROUP BY Solicitud.Estado
+
+3.  --SOLICITUDES POR TIPO DE FIANZA
+
+SELECT TipoFianza.IDTipoFianza,
+  TipoFianza.Descripcion,
+  COUNT(Solicitud.IDSolicitud)
+FROM Solicitud
+INNER JOIN SubTipoFianza
+ON SubTipoFianza.TipoFianza_IDTipoFianza = Solicitud.SubTipoFianza_IDTipoFianza
+AND SubTipoFianza.IDSubTipoFianza        = Solicitud.SubTipoFianza_IDSubTipoFianza
+INNER JOIN TipoFianza
+ON TipoFianza.IDTipoFianza = SubTipoFianza.TipoFianza_IDTipoFianza
+GROUP BY TipoFianza.IDTipoFianza,
+  TipoFianza.Descripcion
+  
+4.  --SOLICITUDES POR BENEFICIARIO
+
+SELECT Identidad.IDIdentitad,
+  Identidad.PrimerNombre,
+  Identidad.PrimerApellido,
+  COUNT(Solicitud.IDSolicitud)
+FROM Solicitud
+INNER JOIN SolicitudBeneficiario
+ON Solicitud.IDSolicitud = SolicitudBeneficiario.Solicitud_IDSolicitud
+INNER JOIN Beneficiario
+ON Beneficiario.IDBeneficiario = SolicitudBeneficiario.Beneficiario_IDBeneficiario
+INNER JOIN Identidad
+ON Identidad.IDIdentitad = Beneficiario.Identidad_IDIdentitad
+GROUP BY Identidad.IDIdentitad,
+  Identidad.PrimerNombre,
+  Identidad.PrimerApellido
+
+
+5.  --TIEMPO PROMEDIO DE SOLICITUDES (INICIO Y FINALIZACION)
+
+SELECT AVG(Solicitud.FechaInicio - Solicitud.FechaFinalizacion) as TiempoPromedio,
+  Solicitud.IDSolicitud,
+  Solicitud.Estado,
+  Solicitud.Agente_IDAgente
+FROM Solicitud
+GROUP BY Solicitud.IDSolicitud, Solicitud.Estado, Solicitud.Agente_IDAgente;
+
+6.  --TIEMPO MINIMO DE SOLICITUDES  (INICIO Y FINALIZACION)
+
+SELECT MIN(Solicitud.FechaInicio - Solicitud.FechaFinalizacion) AS TiempoMinimo,
+  Solicitud.IDSolicitud,
+  Solicitud.Estado,
+  Solicitud.Agente_IDAgente
+FROM Solicitud
+GROUP BY Solicitud.IDSolicitud, Solicitud.Estado, Solicitud.Agente_IDAgente;
+
+7.  --TIEMPO MAXIMO DE SOLICITUDES  (INICIO Y FINALIZACION)
+
+SELECT MAX(Solicitud.FechaInicio - Solicitud.FechaFinalizacion) AS TiempoMaximo,
+  Solicitud.IDSolicitud,
+  Solicitud.Estado,
+  Solicitud.Agente_IDAgente
+FROM Solicitud
+GROUP BY Solicitud.IDSolicitud, Solicitud.Estado, Solicitud.Agente_IDAgente;
+
+8. --SOLICITUDES POR MUNICIPIO
+SELECT Municipio.IDMunicipio,
+  Municipio.NombreMunicipio,
+  COUNT(Solicitud.IDSolicitud)
+FROM Solicitud
+INNER JOIN Agente
+ON Agente.IDAgente = Solicitud.Agente_IDAgente
+INNER JOIN Identidad
+ON Identidad.IDIdentitad = Agente.Identidad_IDIdentitad
+INNER JOIN Municipio
+ON Municipio.IDMunicipio = Identidad.Municipio_IDMunicipio
+GROUP BY Municipio.IDMunicipio,
+  Municipio.NombreMunicipio;
+  
+9.  --SOLICITUDES POR PAIS
+
+SELECT Pais.IDPais,
+  Pais.NombrePais,
+  COUNT(Solicitud.IDSolicitud)
+FROM Solicitud
+INNER JOIN Agente
+ON Agente.IDAgente = Solicitud.Agente_IDAgente
+INNER JOIN Identidad
+ON Identidad.IDIdentitad = Agente.Identidad_IDIdentitad
+INNER JOIN Pais
+ON Pais.IDPais = Identidad.Pais_IDPais
+GROUP BY Pais.IDPais,
+  Pais.NombrePais
+
+10.  --SOLICITUDES POR CLIENTE
+
+SELECT Cliente.IDCliente,
+  Identidad.PrimerNombre,
+  Identidad.PrimerApellido,
+  COUNT(Solicitud.IDSolicitud)
+FROM Solicitud
+INNER JOIN Agente
+ON Agente.IDAgente = Solicitud.Agente_IDAgente
+INNER JOIN Identidad
+ON Identidad.IDIdentitad = Agente.Identidad_IDIdentitad
+INNER JOIN Pais
+ON Pais.IDPais = Identidad.Pais_IDPais
+INNER JOIN Cliente
+ON Cliente.IDCliente      = Solicitud.Cliente_IDCliente
+AND Identidad.IDIdentitad = Cliente.Identidad_IDIdentitad
+GROUP BY Cliente.IDCliente,
+  Identidad.PrimerNombre,
+  Identidad.PrimerApellido
+
+11. --SOLICITUDES POR GIRO DE NEGOCIO
+
+SELECT GiroNegocio.IDGiroNegocio,
+  GiroNegocio.Descripcion,
+  COUNT(Solicitud.IDSolicitud)
+FROM Solicitud
+INNER JOIN Agente
+ON Agente.IDAgente = Solicitud.Agente_IDAgente
+INNER JOIN Identidad
+ON Identidad.IDIdentitad = Agente.Identidad_IDIdentitad
+INNER JOIN GiroNegocio
+ON GiroNegocio.IDGiroNegocio = Identidad.GiroNegocio_IDGiroNegocio
+GROUP BY GiroNegocio.IDGiroNegocio,
+  GiroNegocio.Descripcion
+
+12.  --CONTEO HISTORICO POR SOLICITUD
+
+SELECT Identidad.PrimerNombre,
+  Identidad.PrimerApellido,
+  COUNT(Solicitud.IDSolicitud),
+  COUNT(HistoricoAccion.Correlativo)
+FROM Solicitud
+INNER JOIN Agente
+ON Agente.IDAgente = Solicitud.Agente_IDAgente
+INNER JOIN Identidad
+ON Identidad.IDIdentitad = Agente.Identidad_IDIdentitad
+INNER JOIN HistoricoAccion
+ON Solicitud.IDSolicitud = HistoricoAccion.Solicitud_IDSolicitud
+GROUP BY Identidad.IDIdentitad,
+  Identidad.PrimerNombre,
+  Identidad.PrimerApellido
+
+13.  --SOLICITUDES POR RANGO DE FECHAS
+
+SELECT Identidad.PrimerNombre,
+  Identidad.PrimerApellido,
+  COUNT(Solicitud.IDSolicitud),
+  Solicitud.FechaSolicitud
+FROM Solicitud
+INNER JOIN Agente
+ON Agente.IDAgente = Solicitud.Agente_IDAgente
+INNER JOIN Identidad
+ON Identidad.IDIdentitad       = Agente.Identidad_IDIdentitad
+WHERE Solicitud.FechaSolicitud BETWEEN TO_DATE('2016-01-01', 'YYYY-MM-DD') AND TO_DATE('2016-01-15', 'YYYY-MM-DD')
+GROUP BY Identidad.IDIdentitad,
+  Identidad.PrimerNombre,
+  Identidad.PrimerApellido,
+  Solicitud.FechaSolicitud
+  
+14.  --CONTEO SOLICITUDES POR AGENTE
+
+SELECT Agente.IDAgente,
+  Identidad.PrimerNombre,
+  Identidad.PrimerApellido,
+  COUNT(Solicitud.IDSolicitud)
+FROM Solicitud
+INNER JOIN Agente
+ON Agente.IDAgente = Solicitud.Agente_IDAgente
+INNER JOIN Identidad
+ON Identidad.IDIdentitad = Agente.Identidad_IDIdentitad
+GROUP BY Agente.IDAgente,
+  Identidad.PrimerNombre,
+  Identidad.PrimerApellido
+
+15.  --CONTEO SOLICITUDES POR ESTADO
+
+SELECT Agente.IDAgente,
+  Identidad.PrimerNombre,
+  Identidad.PrimerApellido,
+  Solicitud.Estado,
+  COUNT(Solicitud.IDSolicitud)
+FROM Solicitud
+INNER JOIN Agente
+ON Agente.IDAgente = Solicitud.Agente_IDAgente
+INNER JOIN Identidad
+ON Identidad.IDIdentitad = Agente.Identidad_IDIdentitad
+GROUP BY Agente.IDAgente,
+  Identidad.PrimerNombre,
+  Identidad.PrimerApellido,
+  Solicitud.Estado
+
+
+16.  --CONTEO SOLICITUDES POR TIPO DE FIANZA
+
+SELECT TipoFianza.IDTipoFianza,
+  TipoFianza.Descripcion,
+  COUNT(Solicitud.IDSolicitud)
+FROM Solicitud
+INNER JOIN SubTipoFianza
+ON SubTipoFianza.IDSubTipoFianza = Solicitud.SubTipoFianza_IDSubTipoFianza
+INNER JOIN TipoFianza
+ON TipoFianza.IDTipoFianza = SubTipoFianza.TipoFianza_IDTipoFianza
+GROUP BY TipoFianza.IDTipoFianza,
+  TipoFianza.Descripcion
+  
+  
+17.  --CONTEO SOLICITUDES POR BENEFICIARIO
+
+SELECT COUNT(Solicitud.IDSolicitud),
+  Identidad.IDIdentitad,
+  Identidad.PrimerNombre,
+  Identidad.PrimerApellido,
+  Beneficiario.IDBeneficiario,
+  COUNT(Solicitud.IDSolicitud)
+FROM Solicitud
+INNER JOIN SolicitudBeneficiario
+ON Solicitud.IDSolicitud = SolicitudBeneficiario.Solicitud_IDSolicitud
+INNER JOIN Beneficiario
+ON Beneficiario.IDBeneficiario = SolicitudBeneficiario.Beneficiario_IDBeneficiario
+INNER JOIN Identidad
+ON Identidad.IDIdentitad = Beneficiario.Identidad_IDIdentitad
+GROUP BY Identidad.IDIdentitad,
+  Identidad.PrimerNombre,
+  Identidad.PrimerApellido,
+  Beneficiario.IDBeneficiario
+
+18. --DEVUELVE EL ID DEL EMPLEADO CON SU PRIMER NOMBRE Y PRIMER APELLIDO, EL ID DE TELEFONO Y SU DESCRIPCION Y EL ID DEL BENEFICIARIO */
+
+SELECT EM.IDEMPLEADO, IDI.PRIMERNOMBRE, IDI.PRIMERAPELLIDO, IDITEL.TELEFONO, TITEL.DECRIPCION, BEN.IDBENEFICIARIO
+FROM IDENTIDAD IDI
+FULL JOIN IDENTIDADTELEFONO IDITEL
+ON IDI.IDIDENTITAD = IDITEL.IDENTIDAD_IDIDENTITAD
+FULL JOIN TIPOTELEFONO TITEL
+ON IDITEL.TIPOTELEFONO_IDTIPOTELEFONO = TITEL.IDTIPOTELEFONO
+FULL JOIN EMPLEADO EM
+ON EM.IDENTIDAD_IDIDENTITAD = IDITEL.IDENTIDAD_IDIDENTITAD
+FULL JOIN BENEFICIARIO BEN
+ON BEN.IDENTIDAD_IDIDENTITAD = EM.IDENTIDAD_IDIDENTITAD
+
+19.  --DEVUELVE EL ID DE LA ACCION CON EL TIEMPO DE SALIDA Y EL TIEMPO DE LLEGADA DONDE SE MENOR A LA FECHA DE 02/06/2016*/
+
+SELECT AC.IDACCION, HIAC.TIEMPOSALIDA, SOLAC.TIEMPOLLEGADA
+FROM ACCION AC
+INNER JOIN HISTORICOACCION HIAC
+ON AC.IDACCION = HIAC.ACCION_IDACCION
+INNER JOIN SOLICITUDACCION SOLAC 
+ON AC.IDACCION = SOLAC.SOLICITUD_IDSOLICITUD
+WHERE SOLAC.TIEMPOLLEGADA < '02/06/2016'
+
+20.  --DEVUELVE EL ID DEL EMPLEADO Y EL CORRELATIVO DONDE SEA IGUAL A 3 */
+
+SELECT EM.IDEMPLEADO, HISAC.CORRELATIVO
+FROM EMPLEADO EM
+LEFT JOIN HISTORICOACCION HISAC
+ON EM.IDEMPLEADO = HISAC.ACCION_IDACCION
+INNER JOIN SOLICITUDACCION SOLAC
+ON HISAC.CORRELATIVO    = SOLAC.CORRLEATIVO
+WHERE SOLAC.CORRLEATIVO = 3
+
+21.  -- DEVUELVE EL ID DEL EMPLEADO CON SU PRIMER NOMBRE, NUMERO DE TELEFONO Y LA DESCRIPCION */
+
+SELECT EM.IDEMPLEADO, IDI.PRIMERNOMBRE, IDITEL.TELEFONO, TITEL.DECRIPCION
+FROM IDENTIDAD IDI
+INNER JOIN IDENTIDADTELEFONO IDITEL
+ON IDI.IDIDENTITAD = IDITEL.IDENTIDAD_IDIDENTITAD
+INNER JOIN TIPOTELEFONO TITEL
+ON IDITEL.TIPOTELEFONO_IDTIPOTELEFONO = TITEL.IDTIPOTELEFONO
+INNER JOIN EMPLEADO EM
+ON EM.IDENTIDAD_IDIDENTITAD = IDITEL.IDENTIDAD_IDIDENTITAD
+
+22.  --DEVUELVE EL ID DEL AGENTE, DEL BENEFICIARIO, EL PRIMER NOMBRE CON SU DPI Y CORREO */
+
+SELECT AG.IDAGENTE, BEN.IDBENEFICIARIO, IDEN.PRIMERNOMBRE, IDEN.DPI, IDEN.EMAIL
+FROM AGENTE AG
+FULL JOIN BENEFICIARIO BEN
+ON AG.IDENTIDAD_IDIDENTITAD = BEN.IDENTIDAD_IDIDENTITAD
+LEFT JOIN IDENTIDAD IDEN
+ON BEN.IDENTIDAD_IDIDENTITAD = IDEN.IDIDENTITAD
+
+23.  --DEVUELVE EL ID DEL CLIENTE, EL ESTADO, TIPO DE FIANZA Y LA DESCRIPCION DEL SUBTIPODE FIANZA */
+
+SELECT CL.IDCLIENTE, SOL.ESTADO, STF.DESCRIPCION, TIPFI.IDTIPOFIANZA
+FROM CLIENTE CL
+INNER JOIN SOLICITUD SOL
+ON CL.IDCLIENTE = SOL.CLIENTE_IDCLIENTE
+INNER JOIN SUBTIPOFIANZA STF
+ON STF.IDSUBTIPOFIANZA = SOL.SUBTIPOFIANZA_IDSUBTIPOFIANZA
+LEFT JOIN TIPOFIANZA TIPFI
+ON TIPFI.IDTIPOFIANZA = STF.TIPOFIANZA_IDTIPOFIANZA
+
+24.  --DEVUELVE EL ID DEL CLIENTE, FEHCA DE SOLICITUD, FECHA DE FINALIZACION, EL MUNICIPIO Y EL PAIS*/
+
+SELECT CLI.IDCLIENTE, SOL.FECHASOLICITUD, SOL.FECHAFINALIZACION, M.NOMBREMUNICIPIO, P.NOMBREPAIS
+FROM CLIENTE CLI
+FULL JOIN SOLICITUD SOL
+ON SOL.CLIENTE_IDCLIENTE = CLI.IDCLIENTE
+INNER JOIN AGENTE AGE
+ON AGE.IDAGENTE = SOL.AGENTE_IDAGENTE
+LEFT JOIN IDENTIDAD IDEN
+ON IDEN.IDIDENTITAD = CLI.IDENTIDAD_IDIDENTITAD
+INNER JOIN PAIS P
+ON P.IDPAIS = IDEN.PAIS_IDPAIS
+LEFT JOIN MUNICIPIO M
+ON M.IDMUNICIPIO = IDEN.MUNICIPIO_IDMUNICIPIO
+
+25.  --DEVUELVE EL PRIMER NOMBRE DEL CLIENTE EL ID DEL EMPLEADO, EL ID DEL AGENTE JUNTO LA PATENTE DE COMERCIO Y EL ID DEL GIRO NEGOCIO  */
+
+SELECT IDE.PATENTEDECOMERCIO, GIRON.IDGIRONEGOCIO, EMP.IDEMPLEADO, IDE.PRIMERNOMBRE, AGE.IDAGENTE
+FROM IDENTIDAD IDE
+FULL JOIN GIRONEGOCIO GIRON
+ON IDE.GIRONEGOCIO_IDGIRONEGOCIO = GIRON.IDGIRONEGOCIO
+FULL JOIN EMPLEADO EMP
+ON EMP.IDENTIDAD_IDIDENTITAD = IDE.IDIDENTITAD
+FULL JOIN AGENTE AGE
+ON AGE.IDENTIDAD_IDIDENTITAD = IDE.IDIDENTITAD
+
+26. --DEVUELVE EL PRIMER NOMBRE, EL ID DEL EMPLEADO, LA ZONA, NOMBRE DEL MUNICIPIO Y LA DESCRIPCION DEL TIPO DE DIRECCION*/
+
+SELECT IDE.PRIMERNOMBRE, EMP.IDEMPLEADO, IDENTD.ZONA, TIPD.DESCRIPCION, MUN.NOMBREMUNICIPIO
+FROM TIPODIRECCION TIPD
+INNER JOIN IDENTIDADDIRECCION IDENTD
+ON TIPD.IDTIPODIRECCION = IDENTD.TIPODIRECCION_IDTIPODIRECCION
+FULL JOIN MUNICIPIO MUN
+ON MUN.IDMUNICIPIO = IDENTD.MUNICIPIO_IDMUNICIPIO
+LEFT JOIN IDENTIDAD IDE
+ON IDE.IDIDENTITAD = IDENTD.IDENTIDAD_IDIDENTITAD
+FULL JOIN EMPLEADO EMP
+ON EMP.IDENTIDAD_IDIDENTITAD = IDE.IDIDENTITAD
+
+
+27.  --DEVUELVE EL NOMBRE DEL MUNICIPIO Y PAIS, EL ID DE LA EMPRESA Y EL ACTA DE CONSTITUCION*/
+
+SELECT PA.NOMBREPAIS, MUN.NOMBREMUNICIPIO, EMP.IDEMPRESA, IDE.ACTADECONSTITUCION
+FROM IDENTIDAD IDE
+FULL JOIN EMPRESA EMP
+ON IDE.IDIDENTITAD = EMP.IDENTIDAD_IDIDENTITAD
+FULL JOIN PAIS PA
+ON PA.IDPAIS = IDE.PAIS_IDPAIS
+FULL JOIN MUNICIPIO MUN
+ON MUN.MUNICIPIO_IDMUNICIPIO = IDE.MUNICIPIO_IDMUNICIPIO
+
+28.  --DEVUELVE EL PRIMER NOMBRE Y PRIMER APELLIDO, EL ID DE CLIENTE, EMPLEADO Y BENEFICIARIO*/
+
+SELECT IDE.PRIMERNOMBRE, IDE.PRIMERAPELLIDO, CLI.IDCLIENTE, EMP.IDEMPLEADO, BEN.IDBENEFICIARIO
+FROM IDENTIDAD IDE
+FULL JOIN CLIENTE CLI
+ON IDE.IDIDENTITAD = CLI.IDENTIDAD_IDIDENTITAD
+FULL JOIN EMPLEADO EMP
+ON EMP.IDENTIDAD_IDIDENTITAD = IDE.IDIDENTITAD
+FULL JOIN BENEFICIARIO BEN
+ON BEN.IDENTIDAD_IDIDENTITAD = IDE.IDIDENTITAD
+
+29.  --DEVUELVE EL ID DEL EMPLEADO, DPI CON SU PRIMER NOMBRE Y PRIMER APELLIDO, EL ID DE TELEFONO Y SU DESCRIPCION Y EL ID DEL BENEFICIARIO Y EL CORRELATIVO DE HISTORICOACCION */
+
+SELECT EM.IDEMPLEADO, IDI.PRIMERNOMBRE, IDI.PRIMERAPELLIDO, IDI.DPI, IDITEL.TELEFONO, TITEL.DECRIPCION, BEN.IDBENEFICIARIO, HIST.CORRELATIVO
+FROM IDENTIDAD IDI
+FULL JOIN IDENTIDADTELEFONO IDITEL
+ON IDI.IDIDENTITAD = IDITEL.IDENTIDAD_IDIDENTITAD
+INNER JOIN TIPOTELEFONO TITEL
+ON IDITEL.TIPOTELEFONO_IDTIPOTELEFONO = TITEL.IDTIPOTELEFONO
+LEFT JOIN EMPLEADO EM
+ON EM.IDENTIDAD_IDIDENTITAD = IDITEL.IDENTIDAD_IDIDENTITAD
+FULL JOIN BENEFICIARIO BEN
+ON BEN.IDENTIDAD_IDIDENTITAD = EM.IDENTIDAD_IDIDENTITAD
+FULL JOIN HISTORICOACCION HIST
+ON HIST.EMPLEADO_IDEMPLEADO = EM.IDEMPLEADO
+
+30.  --DEVUELVE EL PRIMER NOMBRE DEL CLIENTE EL ID DEL EMPLEADO, LA FECHA DE LA SOLICITUD Y SU ESTADO, EL ID DEL AGENTE JUNTO LA PATENTE DE COMERCIO Y EL ID DEL GIRO NEGOCIO  */
+
+SELECT IDE.PATENTEDECOMERCIO, GIRON.IDGIRONEGOCIO, SOL.FECHASOLICITUD, SOL.ESTADO, EMP.IDEMPLEADO, IDE.PRIMERNOMBRE, AGE.IDAGENTE
+FROM IDENTIDAD IDE
+FULL JOIN GIRONEGOCIO GIRON
+ON IDE.GIRONEGOCIO_IDGIRONEGOCIO = GIRON.IDGIRONEGOCIO
+FULL JOIN EMPLEADO EMP
+ON EMP.IDENTIDAD_IDIDENTITAD = IDE.IDIDENTITAD
+FULL JOIN AGENTE AGE
+ON AGE.IDENTIDAD_IDIDENTITAD = IDE.IDIDENTITAD
+FULL JOIN SOLICITUD SOL
+ON SOL.AGENTE_IDAGENTE = IDAGENTE
+
+31.  --DEVUELVE LA DIRECCION, EL NOMBRE DEL MUNICIPIO, PAIS, ZONA, EL ID DE LA EMPRESA, EL NIT Y EL PASAPORTE*/
+
+SELECT PA.NOMBREPAIS, MUN.NOMBREMUNICIPIO, EMP.IDEMPRESA, IDE.NIT, IDE.PASAPORTE, IDED.DIRECCION, IDED.ZONA
+FROM IDENTIDAD IDE
+FULL JOIN EMPRESA EMP
+ON IDE.IDIDENTITAD = EMP.IDENTIDAD_IDIDENTITAD
+FULL JOIN PAIS PA
+ON PA.IDPAIS = IDE.PAIS_IDPAIS
+FULL JOIN MUNICIPIO MUN
+ON MUN.MUNICIPIO_IDMUNICIPIO = IDE.MUNICIPIO_IDMUNICIPIO
+INNER JOIN IDENTIDADDIRECCION IDED
+ON IDED.MUNICIPIO_IDMUNICIPIO = MUN.IDMUNICIPIO
+
+32.  --DEVUELVE EL ID DEL CLIENTE, FEHCA DE SOLICITUD, FECHA DE FINALIZACION, ZONA, MUNICIPIO, PAIS Y NUMERO DE CASA*/
+
+SELECT CLI.IDCLIENTE, M.NOMBREMUNICIPIO, P.NOMBREPAIS, IDED.ZONA, IDED.NUMEROCASA, SOL.FECHASOLICITUD, SOL.FECHAFINALIZACION
+FROM CLIENTE CLI
+FULL JOIN SOLICITUD SOL
+ON SOL.CLIENTE_IDCLIENTE = CLI.IDCLIENTE
+INNER JOIN AGENTE AGE
+ON AGE.IDAGENTE = SOL.AGENTE_IDAGENTE
+LEFT JOIN IDENTIDAD IDEN
+ON IDEN.IDIDENTITAD = CLI.IDENTIDAD_IDIDENTITAD
+INNER JOIN PAIS P
+ON P.IDPAIS = IDEN.PAIS_IDPAIS
+LEFT JOIN MUNICIPIO M
+ON M.IDMUNICIPIO = IDEN.MUNICIPIO_IDMUNICIPIO
+FULL JOIN IDENTIDADDIRECCION IDED
+ON IDED.MUNICIPIO_IDMUNICIPIO = M.IDMUNICIPIO
+
+33. --CONTEO DE BENEFICIARIOS POR SOLICITUD
+
+SELECT Solicitud.IDSolicitud,
+  Solicitud.FechaSolicitud,
+  COUNT(Identidad.IDIdentitad)
+FROM Solicitud
+INNER JOIN SolicitudBeneficiario
+ON Solicitud.IDSolicitud = SolicitudBeneficiario.Solicitud_IDSolicitud
+INNER JOIN Beneficiario
+ON Beneficiario.IDBeneficiario = SolicitudBeneficiario.Beneficiario_IDBeneficiario
+INNER JOIN Identidad
+ON Identidad.IDIdentitad = Beneficiario.Identidad_IDIdentitad
+GROUP BY Solicitud.IDSolicitud,
+  Solicitud.FechaSolicitud
+
+34.  --TIEMPO PROMEDIO DE SOLICITUDES POR TIPO DE FIANZA (INICIO Y FINALIZACION)
+
+SELECT TipoFianza.IDTipoFianza,
+  TipoFianza.Descripcion,
+  AVG(TO_DATE(Solicitud.FechaInicio, 'YYYY-MM-DD') - 
+  TO_DATE(Solicitud.FechaFinalizacion, 'YYYY-MM-DD'))
+FROM Solicitud
+INNER JOIN SubTipoFianza
+ON SubTipoFianza.IDSubTipoFianza = Solicitud.SubTipoFianza_IDSubTipoFianza
+INNER JOIN TipoFianza
+ON TipoFianza.IDTipoFianza = SubTipoFianza.TipoFianza_IDTipoFianza
+GROUP BY TipoFianza.IDTipoFianza,
+  TipoFianza.Descripcion,
+  Solicitud.FechaInicio,
+  Solicitud.FechaFinalizacion
+
+35.  --TIEMPO MINIMO DE SOLICITUDES  POR TIPO DE FIANZA (INICIO Y FINALIZACION)
+
+SELECT TipoFianza.IDTipoFianza,
+  TipoFianza.Descripcion,
+  MIN(TO_DATE(Solicitud.FechaInicio, 'YYYY-MM-DD') - 
+  TO_DATE(Solicitud.FechaFinalizacion, 'YYYY-MM-DD'))
+FROM Solicitud
+INNER JOIN SubTipoFianza
+ON SubTipoFianza.IDSubTipoFianza = Solicitud.SubTipoFianza_IDSubTipoFianza
+INNER JOIN TipoFianza
+ON TipoFianza.IDTipoFianza = SubTipoFianza.TipoFianza_IDTipoFianza
+GROUP BY TipoFianza.IDTipoFianza,
+  TipoFianza.Descripcion,
+  Solicitud.FechaInicio,
+  Solicitud.FechaFinalizacion
+
+36.  --TIEMPO MAXIMO DE SOLICITUDES  POR TIPO DE FIANZA (INICIO Y FINALIZACION)
+
+SELECT TipoFianza.IDTipoFianza,
+  TipoFianza.Descripcion,
+  MAX(TO_DATE(Solicitud.FechaInicio, 'YYYY-MM-DD') - 
+  TO_DATE(Solicitud.FechaFinalizacion, 'YYYY-MM-DD'))
+FROM Solicitud
+INNER JOIN SubTipoFianza
+ON SubTipoFianza.IDSubTipoFianza = Solicitud.SubTipoFianza_IDSubTipoFianza
+INNER JOIN TipoFianza
+ON TipoFianza.IDTipoFianza = SubTipoFianza.TipoFianza_IDTipoFianza
+GROUP BY TipoFianza.IDTipoFianza,
+  TipoFianza.Descripcion,
+  Solicitud.FechaInicio,
+  Solicitud.FechaFinalizacion
+
+37.  
+--SOLICITUDES POR PAIS POR TIPO DE FIANZA
+
+SELECT Pais.IDPais,
+  Pais.NombrePais,
+  TipoFianza.IDTipoFianza,
+  TipoFianza.Descripcion,
+  COUNT(Solicitud.IDSolicitud)
+FROM Solicitud
+INNER JOIN SubTipoFianza
+ON SubTipoFianza.IDSubTipoFianza = Solicitud.SubTipoFianza_IDSubTipoFianza
+INNER JOIN TipoFianza
+ON TipoFianza.IDTipoFianza = SubTipoFianza.TipoFianza_IDTipoFianza
+INNER JOIN Agente
+ON Agente.IDAgente = Solicitud.Agente_IDAgente
+INNER JOIN Identidad
+ON Identidad.IDIdentitad = Agente.Identidad_IDIdentitad
+INNER JOIN Pais
+ON Pais.IDPais = Identidad.Pais_IDPais
+GROUP BY Pais.IDPais,
+  Pais.NombrePais,
+  TipoFianza.IDTipoFianza,
+  TipoFianza.Descripcion
+
+38.  --SOLICITUDES POR CLIENTE POR TIPO FIANZA
+
+SELECT Cliente.IDCliente,
+  Identidad.PrimerNombre,
+  Identidad.PrimerApellido,
+  TipoFianza.IDTipoFianza,
+  TipoFianza.Descripcion,
+  COUNT(Solicitud.IDSolicitud)
+FROM Solicitud
+INNER JOIN SubTipoFianza
+ON SubTipoFianza.IDSubTipoFianza = Solicitud.SubTipoFianza_IDSubTipoFianza
+INNER JOIN TipoFianza
+ON TipoFianza.IDTipoFianza = SubTipoFianza.TipoFianza_IDTipoFianza
+INNER JOIN Cliente
+ON Cliente.IDCliente = Solicitud.Cliente_IDCliente
+INNER JOIN Identidad
+ON Identidad.IDIdentitad = Cliente.Identidad_IDIdentitad
+GROUP BY Cliente.IDCliente,
+  Identidad.PrimerNombre,
+  Identidad.PrimerApellido,
+  TipoFianza.IDTipoFianza,
+  TipoFianza.Descripcion
+
+39.  --DEVUELVE EL ID DE LA ACCION, ID DE SOLICITUD DEL BENEFICIARIO CON EL TIEMPO DE SALIDA Y EL TIEMPO DE LLEGADA*/
+
+SELECT AC.IDACCION, HIAC.TIEMPOSALIDA, SOLAC.TIEMPOLLEGADA, SOLBEN.BENEFICIARIO_IDBENEFICIARIO
+FROM ACCION AC
+INNER JOIN HISTORICOACCION HIAC
+ON AC.IDACCION = HIAC.ACCION_IDACCION
+INNER JOIN SOLICITUDACCION SOLAC 
+ON AC.IDACCION = SOLAC.SOLICITUD_IDSOLICITUD
+FULL JOIN SOLICITUDBENEFICIARIO SOLBEN
+ON SOLBEN.SOLICITUD_IDSOLICITUD = SOLAC.SOLICITUD_IDSOLICITUD
+
+40.  --DEVUELVE EL ID DEL AGENTE, DEL CLIENTE, DEL BENEFICIARIO, EL PRIMER NOMBRE CON SU DPI Y CORREO */
+
+SELECT AG.IDAGENTE, BEN.IDBENEFICIARIO, CLI.IDCLIENTE, IDEN.PRIMERNOMBRE, IDEN.DPI, IDEN.EMAIL
+FROM AGENTE AG
+FULL JOIN BENEFICIARIO BEN
+ON AG.IDENTIDAD_IDIDENTITAD = BEN.IDENTIDAD_IDIDENTITAD
+INNER JOIN CLIENTE CLI
+ON CLI.IDENTIDAD_IDIDENTITAD = BEN.IDENTIDAD_IDIDENTITAD
+LEFT JOIN IDENTIDAD IDEN
+ON BEN.IDENTIDAD_IDIDENTITAD = IDEN.IDIDENTITAD
+
+41.  --DEVUELVE EL ID DEL EMPLEADO Y EL CORRELATIVO DONDE SEA IGUAL A 3 */
+
+SELECT EM.IDEMPLEADO, HISAC.CORRELATIVO
+FROM EMPLEADO EM
+LEFT JOIN HISTORICOACCION HISAC
+ON EM.IDEMPLEADO = HISAC.ACCION_IDACCION
+INNER JOIN SOLICITUDACCION SOLAC
+ON HISAC.CORRELATIVO    = SOLAC.CORRLEATIVO
+WHERE SOLAC.CORRLEATIVO = 3
+
+42.  --DEVUELVE EL PRIMER NOMBRE Y PRIMER APELLIDO, EL ID DE CLIENTE, EMPLEADO Y BENEFICIARIO*/
+
+SELECT IDE.PRIMERNOMBRE, IDE.PRIMERAPELLIDO, CLI.IDCLIENTE, EMP.IDEMPLEADO, BEN.IDBENEFICIARIO
+FROM IDENTIDAD IDE
+FULL JOIN CLIENTE CLI
+ON IDE.IDIDENTITAD = CLI.IDENTIDAD_IDIDENTITAD
+FULL JOIN EMPLEADO EMP
+ON EMP.IDENTIDAD_IDIDENTITAD = IDE.IDIDENTITAD
+FULL JOIN BENEFICIARIO BEN
+ON BEN.IDENTIDAD_IDIDENTITAD = IDE.IDIDENTITAD
+
+43.  --DEVUELVE EL ID DEL AGENTE, DEL BENEFICIARIO, DEL CLIENTE, SU PRIMER NOMBRE, DPI Y EL ESTADO DE LA SOLICIDUD*/
+
+SELECT AG.IDAGENTE, BEN.IDBENEFICIARIO, CLI.IDCLIENTE, IDEN.PRIMERNOMBRE, IDEN.DPI, SOL.ESTADO
+FROM AGENTE AG
+FULL JOIN BENEFICIARIO BEN
+ON AG.IDENTIDAD_IDIDENTITAD = BEN.IDENTIDAD_IDIDENTITAD
+INNER JOIN CLIENTE CLI
+ON CLI.IDENTIDAD_IDIDENTITAD = BEN.IDENTIDAD_IDIDENTITAD
+LEFT JOIN IDENTIDAD IDEN
+ON BEN.IDENTIDAD_IDIDENTITAD = IDEN.IDIDENTITAD
+INNER JOIN SOLICITUD SOL
+ON SOL.CLIENTE_IDCLIENTE = CLI.IDCLIENTE
+
+44.  --CONTEO HISTORICO POR SOLICITUD POR TIPO DE FIANZA
+
+SELECT GiroNegocio.IDGiroNegocio,
+  GiroNegocio.Descripcion,
+  TipoFianza.IDTipoFianza,
+  TipoFianza.Descripcion AS Descripcion1,
+  COUNT(HistoricoAccion.Correlativo)
+FROM Solicitud
+INNER JOIN Agente
+ON Agente.IDAgente = Solicitud.Agente_IDAgente
+INNER JOIN Identidad
+ON Identidad.IDIdentitad = Agente.Identidad_IDIdentitad
+INNER JOIN GiroNegocio
+ON GiroNegocio.IDGiroNegocio = Identidad.GiroNegocio_IDGiroNegocio
+INNER JOIN SubTipoFianza
+ON SubTipoFianza.IDSubTipoFianza = Solicitud.SubTipoFianza_IDSubTipoFianza
+INNER JOIN TipoFianza
+ON TipoFianza.IDTipoFianza = SubTipoFianza.TipoFianza_IDTipoFianza
+INNER JOIN HistoricoAccion
+ON Solicitud.IDSolicitud = HistoricoAccion.Solicitud_IDSolicitud
+GROUP BY GiroNegocio.IDGiroNegocio,
+  GiroNegocio.Descripcion,
+  TipoFianza.IDTipoFianza,
+  TipoFianza.Descripcion
+
+45.  --SOLICITUDES POR FINALIZAR
+
+SELECT Solicitud.IDSolicitud,
+  Identidad.IDIdentitad,
+  Identidad.PrimerNombre,
+  Identidad.PrimerApellido,
+  Agente.IDAgente,
+  Solicitud.FechaFinalizacion
+FROM Solicitud
+INNER JOIN Agente
+ON Agente.IDAgente = Solicitud.Agente_IDAgente
+INNER JOIN Identidad
+ON Identidad.IDIdentitad = Agente.Identidad_IDIdentitad
+INNER JOIN GiroNegocio
+ON GiroNegocio.IDGiroNegocio       = Identidad.GiroNegocio_IDGiroNegocio
+WHERE Solicitud.FechaFinalizacion IS NULL
+
+46.  --SOLICITUDES SIN TELEFONO
+SELECT Solicitud.IDSolicitud,
+  Identidad.IDIdentitad,
+  Identidad.PrimerNombre,
+  Identidad.PrimerApellido,
+  Agente.IDAgente,
+  IdentidadTelefono.Identidad_IDIdentitad
+FROM Solicitud
+INNER JOIN Agente
+ON Agente.IDAgente = Solicitud.Agente_IDAgente
+INNER JOIN Identidad
+ON Identidad.IDIdentitad = Agente.Identidad_IDIdentitad
+INNER JOIN GiroNegocio
+ON GiroNegocio.IDGiroNegocio = Identidad.GiroNegocio_IDGiroNegocio
+INNER JOIN IdentidadTelefono
+ON Identidad.IDIdentitad                       = IdentidadTelefono.Identidad_IDIdentitad
+WHERE IdentidadTelefono.Identidad_IDIdentitad IS NULL
+
+47.  --CLIENTES SIN TELEFONO
+
+SELECT Cliente.IDCliente,
+  Identidad.PrimerNombre,
+  Identidad.PrimerApellido,
+  IdentidadTelefono.Identidad_IDIdentitad
+FROM Cliente
+INNER JOIN Identidad
+ON Identidad.IDIdentitad = Cliente.Identidad_IDIdentitad
+LEFT JOIN IdentidadTelefono
+ON Identidad.IDIdentitad                       = IdentidadTelefono.Identidad_IDIdentitad
+WHERE IdentidadTelefono.Identidad_IDIdentitad IS NULL
+
+48.  --CLIENTES SIN DPI
+
+SELECT Identidad.PrimerNombre,
+  Identidad.PrimerApellido,
+  Cliente.IDCliente,
+  Identidad.DPI
+FROM Cliente
+INNER JOIN Identidad
+ON Identidad.IDIdentitad = Cliente.Identidad_IDIdentitad
+WHERE Identidad.DPI     IS NULL
+
+49.  --CLIENTES SIN PASAPORTE
+
+SELECT Identidad.PrimerNombre,
+  Identidad.PrimerApellido,
+  Cliente.IDCliente,
+  Identidad.Pasaporte
+FROM Cliente
+INNER JOIN Identidad
+ON Identidad.IDIdentitad = Cliente.Identidad_IDIdentitad
+WHERE Identidad.Pasaporte    IS NULL
+
+50.  --CLIENTES SIN TERCER APELLIDO
+
+SELECT Identidad.PrimerNombre,
+  Identidad.PrimerApellido,
+  Cliente.IDCliente,
+  Identidad.TercerApellido
+FROM Cliente
+INNER JOIN Identidad
+ON Identidad.IDIdentitad = Cliente.Identidad_IDIdentitad
+WHERE Identidad.TercerApellido   IS NULL
+
+
